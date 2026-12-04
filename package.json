@@ -2,6 +2,7 @@
   "name": "bluestacks-reconstructed",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "An independent Android emulator desktop manager built around the official Android SDK Emulator and ADB.",
   "main": "electron/main.cjs",
   "scripts": {
@@ -28,9 +29,23 @@
   "build": {
     "appId": "dev.reconstructed.androidmanager",
     "productName": "Android Studio Desk",
-    "files": ["dist/**/*", "electron/**/*", "package.json"],
-    "directories": {"output": "release"},
-    "win": {"target": ["nsis", "zip"]},
-    "nsis": {"oneClick": false, "allowToChangeInstallationDirectory": true}
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
