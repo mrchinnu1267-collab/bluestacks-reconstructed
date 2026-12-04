@@ -9,9 +9,9 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
-  const refresh = useCallback(async () => { setBusy(true); try { setStatus(await window.androidDesk.refresh()); } catch (e) { setNotice(e.message); } finally { setBusy(false); } }, []);
-  useEffect(() => { refresh(); const off = window.androidDesk.onLog(entry => setLogs(prev => [entry, ...prev].slice(0, 30))); return off; }, [refresh]);
-  const action = async (fn, success) => { try { const result = await fn(); if (success && !result?.canceled) setNotice(success); await refresh(); } catch (e) { setNotice(e.message); } };
+  const refresh = useCallback(async () => { setBusy(true); try { if (!window.androidDesk?.refresh) { setStatus({ ready: false, avds: [], devices: [], message: 'Browser preview: native Android controls are available in the Windows desktop app.' }); return; } setStatus(await window.androidDesk.refresh()); } catch (e) { setNotice(e.message); } finally { setBusy(false); } }, []);
+  useEffect(() => { refresh(); const off = window.androidDesk?.onLog?.(entry => setLogs(prev => [entry, ...prev].slice(0, 30))) || (() => {}); return off; }, [refresh]);
+  const action = async (fn, success) => { if (!window.androidDesk) { setNotice('This control is available in the Windows desktop application, not the browser preview.'); return; } try { const result = await fn(); if (success && !result?.canceled) setNotice(success); await refresh(); } catch (e) { setNotice(e.message); } };
   const filteredAvds = status.avds.filter(name => name.toLowerCase().includes(query.toLowerCase()));
   const running = status.devices.filter(d => d.state === 'device').length;
   return <div className="app-shell">
@@ -23,7 +23,7 @@ function App() {
       <button className="nav-item" onClick={() => document.getElementById('instances')?.scrollIntoView({behavior:'smooth'})}><Monitor size={18}/> Virtual devices</button>
       <button className="nav-item" onClick={() => setNotice('Game controls are planned for a later milestone.')}><Gamepad2 size={18}/> Game controls <span className="soon">SOON</span></button>
       <div className="nav-label tools-label">TOOLS</div>
-      <button className="nav-item" onClick={() => window.androidDesk.openSdkManager()}><FolderOpen size={18}/> SDK location</button>
+      <button className="nav-item" onClick={() => window.androidDesk?.openSdkManager ? window.androidDesk.openSdkManager() : setNotice('SDK tools can be opened from the Windows desktop application.')}><FolderOpen size={18}/> SDK location</button>
       <button className="nav-item" onClick={() => setNotice('Performance profiles are planned for a later milestone.')}><Cpu size={18}/> Performance</button>
       <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={18}/></div><strong>Need a hand?</strong><p>Install Android Studio and an Android Virtual Device to get started.</p><a href="https://developer.android.com/studio" target="_blank" rel="noreferrer">Android setup guide <ChevronRight size={13}/></a></div><div className="profile"><div className="avatar">AS</div><div><strong>Local workspace</strong><span>Windows desktop</span></div><Settings2 size={17}/></div></div>
     </aside>
